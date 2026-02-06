@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kixou Doces - Cardápio Interativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&amp;family=Raleway:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    .font-display { font-family: 'Playfair Display', serif; }
+    .font-body { font-family: 'Raleway', sans-serif; }
+    
+    .flavor-swatch {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .flavor-swatch:hover {
+      transform: translateY(-4px);
+    }
+    .flavor-swatch.selected {
+      transform: scale(1.05);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    }
+    
+    .addon-chip {
+      transition: all 0.2s ease;
+    }
+    .addon-chip:hover {
+      transform: translateY(-2px);
+    }
+    .addon-chip.selected {
+      transform: scale(1.02);
+    }
+    
+    .size-btn {
+      transition: all 0.3s ease;
+    }
+    .size-btn:hover {
+      transform: scale(1.02);
+    }
+    .size-btn.selected {
+      transform: scale(1.05);
+    }
+    
+    .order-summary {
+      backdrop-filter: blur(10px);
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease forwards;
+    }
+    
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    .pulse-soft {
+      animation: pulse-soft 2s ease-in-out infinite;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: rgba(225, 29, 72, 0.1);
+      border-radius: 10px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(225, 29, 72, 0.3);
+      border-radius: 10px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background: rgba(225, 29, 72, 0.5);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body bg-rose-50 text-stone-800 overflow-auto scrollbar-thin">
+  <div id="app-wrapper" class="w-full h-full overflow-auto"><!-- Header -->
+   <header class="bg-gradient-to-r from-rose-300 via-rose-200 to-rose-300 text-rose-900 py-8 px-6 text-center relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+     <div class="absolute top-4 left-10 w-20 h-20 border-2 border-rose-100 rounded-full"></div>
+     <div class="absolute bottom-4 right-16 w-16 h-16 border-2 border-rose-100 rounded-full"></div>
+     <div class="absolute top-1/2 left-1/4 w-8 h-8 bg-rose-100 rounded-full"></div>
+    </div>
+    <div class="relative z-10">
+     <div class="inline-block mb-3"><img src="https://ibb.co/CKFywrPh" alt="Logo Kixou Doces" class="w-16 h-16 mx-auto object-contain" loading="lazy" onerror="console.error('Logo falhou ao carregar:', this.src); this.style.display='none';">
+     </div>
+     <h1 id="store-name" class="font-display text-4xl md:text-5xl font-bold tracking-wide mb-2">Kixou Doces</h1>
+     <p id="tagline" class="text-rose-700 font-light tracking-widest text-sm uppercase">Adoçando Momentos</p>
+    </div>
+   </header>
+   <main class="max-w-6xl mx-auto px-4 py-8 pb-48"><!-- Intro -->
+    <div class="text-center mb-12 fade-in">
+     <h2 class="font-display text-2xl md:text-3xl text-rose-900 mb-3">Monte Seu Bolo Perfeito</h2>
+     <p class="text-stone-600 max-w-xl mx-auto">Escolha o sabor, tamanho e adicione os complementos que desejar. Cada bolo é feito com carinho especialmente para você.</p>
+    </div><!-- Section: Sabor da Massa -->
+    <section class="mb-12 fade-in" style="animation-delay: 0.1s;">
+     <div class="flex items-center gap-3 mb-6">
+      <div class="w-1 h-8 bg-gradient-to-b from-rose-400 to-rose-300 rounded-full"></div>
+      <h3 class="font-display text-xl md:text-2xl text-rose-900">Escolha a Massa</h3>
+      <div class="flex-1 h-px bg-gradient-to-r from-rose-300 to-transparent"></div>
+     </div>
+     <div id="mass-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4"><!-- Mass options will be rendered here -->
+     </div>
+    </section><!-- Section: Sabor do Recheio -->
+    <section class="mb-12 fade-in" style="animation-delay: 0.2s;">
+     <div class="flex items-center gap-3 mb-6">
+      <div class="w-1 h-8 bg-gradient-to-b from-rose-400 to-rose-300 rounded-full"></div>
+      <h3 class="font-display text-xl md:text-2xl text-rose-900">Escolha o Recheio</h3><span class="text-sm text-stone-500 font-light">(escolha 1)</span>
+      <div class="flex-1 h-px bg-gradient-to-r from-rose-200 to-transparent"></div>
+     </div>
+     <div id="filling-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><!-- Filling options will be rendered here -->
+     </div>
+    </section><!-- Section: Tamanho -->
+    <section class="mb-12 fade-in" style="animation-delay: 0.3s;">
+     <div class="flex items-center gap-3 mb-6">
+      <div class="w-1 h-8 bg-gradient-to-b from-rose-400 to-rose-300 rounded-full"></div>
+      <h3 class="font-display text-xl md:text-2xl text-rose-900">Escolha o Tamanho</h3>
+      <div class="flex-1 h-px bg-gradient-to-r from-rose-200 to-transparent"></div>
+     </div>
+     <div id="sizes-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"><!-- Sizes will be rendered here -->
+     </div>
+    </section><!-- Section: Adicionais -->
+    <section class="mb-12 fade-in" style="animation-delay: 0.4s;">
+     <div class="flex items-center gap-3 mb-6">
+      <div class="w-1 h-8 bg-gradient-to-b from-rose-400 to-rose-300 rounded-full"></div>
+      <h3 class="font-display text-xl md:text-2xl text-rose-900">Adicionais</h3><span class="text-sm text-stone-500 font-light">(opcionais)</span>
+      <div class="flex-1 h-px bg-gradient-to-r from-rose-200 to-transparent"></div>
+     </div>
+     <div id="addons-grid" class="flex flex-wrap gap-3"><!-- Addons will be rendered here -->
+     </div>
+    </section><!-- Section: Observações -->
+    <section class="mb-12 fade-in" style="animation-delay: 0.5s;">
+     <div class="flex items-center gap-3 mb-6">
+      <div class="w-1 h-8 bg-gradient-to-b from-rose-400 to-rose-300 rounded-full"></div>
+      <h3 class="font-display text-xl md:text-2xl text-rose-900">Observações</h3>
+      <div class="flex-1 h-px bg-gradient-to-r from-rose-200 to-transparent"></div>
+     </div>
+     <div class="bg-white rounded-2xl p-6 shadow-sm border border-rose-100"><textarea id="notes-input" placeholder="Escreva uma dedicatória, restrições alimentares ou pedidos especiais..." class="w-full h-24 bg-transparent resize-none outline-none text-stone-700 placeholder-stone-400 font-light"></textarea>
+     </div>
+    </section>
+   </main><!-- Floating Order Summary -->
+   <div id="order-summary" class="fixed bottom-0 left-0 right-0 bg-white/95 order-summary border-t border-rose-200 shadow-2xl transform transition-transform duration-300">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex-1">
+       <p class="text-xs text-stone-500 uppercase tracking-wider mb-1">Seu Pedido</p>
+       <p id="summary-text" class="font-display text-lg text-rose-900">Selecione um sabor para começar</p>
+       <p id="addons-summary" class="text-sm text-stone-500 mt-1"></p>
+      </div>
+      <div class="flex items-center gap-6">
+       <div class="text-right">
+        <p class="text-xs text-stone-500 uppercase tracking-wider">Total</p>
+        <p id="total-price" class="font-display text-3xl text-rose-900 font-bold">R$ 0,00</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Data
+    const massOptions = [
+      { id: 'baunilha', name: 'Baunilha', color: '#fef3c7', gradient: 'linear-gradient(135deg, #fef9e7 0%, #f4e4a6 100%)', textColor: '#8b5a00' },
+      { id: 'chocolate', name: 'Chocolate', color: '#4a3728', gradient: 'linear-gradient(135deg, #5d4037 0%, #3e2723 100%)', textColor: '#fff' }
+    ];
+
+    const fillingOptions = [
+      { id: 'brigadeiro-leite', name: 'Brigadeiro Tradicional ao Leite', color: '#8b5a00', gradient: 'linear-gradient(135deg, #a0661f 0%, #6b3e1d 100%)', textColor: '#fff', price: 0 },
+      { id: 'brigadeiro-ninho', name: 'Brigadeiro de Ninho', color: '#c9956d', gradient: 'linear-gradient(135deg, #d4a574 0%, #b89968 100%)', textColor: '#fff', price: 0 },
+      { id: 'brigadeiro-doce-leite', name: 'Brigadeiro de Doce de Leite', color: '#d2691e', gradient: 'linear-gradient(135deg, #e67e22 0%, #ba4a00 100%)', textColor: '#fff', price: 0 },
+      { id: 'brigadeiro-maracuja', name: 'Brigadeiro de Maracujá', color: '#ff8f00', gradient: 'linear-gradient(135deg, #ffb300 0%, #ff6f00 100%)', textColor: '#fff', price: 0 },
+      { id: 'beijinho', name: 'Beijinho', color: '#f9cba9', gradient: 'linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%)', textColor: '#8b5a2b', price: 0 },
+      { id: 'chocolate-branco', name: 'Chocolate Branco', color: '#fffacd', gradient: 'linear-gradient(135deg, #fffef0 0%, #f5f5dc 100%)', textColor: '#8b5a00', price: 0 }
+    ];
+
+    const sizes = [
+      { id: '1kg', name: '1 kg', weight: 1, serves: '8-10 pessoas', icon: '●●' },
+      { id: '1.5kg', name: '1,5 kg', weight: 1.5, serves: '12-15 pessoas', icon: '●●●' },
+      { id: '2kg', name: '2 kg', weight: 2, serves: '18-20 pessoas', icon: '●●●●' },
+      { id: '2.5kg', name: '2,5 kg', weight: 2.5, serves: '22-25 pessoas', icon: '●●●●●' }
+    ];
+
+    const addons = [
+      { id: 'morango', name: '🍓 Morangos', pricePerKg: 8, isFruit: true, color: '#fce4ec' },
+      { id: 'abacaxi', name: '🍍 Abacaxi', pricePerKg: 8, isFruit: true, color: '#fff8e1' },
+      { id: 'ameixa', name: '🫒 Ameixa', pricePerKg: 8, isFruit: true, color: '#f3e5f5' },
+      { id: 'nozes', name: '🥜 Nozes', pricePerKg: 8, isFruit: true, color: '#ede7dc' },
+      { id: 'nutella', name: '🍫 Nutella Premium', pricePerKg: 12, isFruit: false, color: '#8b5a2b' },
+      { id: 'geleia-morango', name: '🍓 Geleia Artesanal de Morango', pricePerKg: 12, isFruit: false, color: '#f8bbd0' }
+    ];
+
+    const pricePerKg = 93;
+
+    // State
+    let selectedMass = null;
+    let selectedFilling = null;
+    let selectedSize = null;
+    let selectedAddons = new Set();
+
+    // Default config
+    const defaultConfig = {
+      store_name: 'Kixou Doces',
+      tagline: 'Adoçando Momentos',
+      section_cakes: 'Escolha o Sabor',
+      background_color: '#fdf4f1',
+      surface_color: '#fffbfa',
+      text_color: '#8b5a3c',
+      primary_action: '#d4a574',
+      secondary_action: '#f5e6d3'
+    };
+
+    let config = { ...defaultConfig };
+
+    // Render functions
+    function renderMass() {
+      const grid = document.getElementById('mass-grid');
+      grid.innerHTML = massOptions.map(mass => `
+        <button 
+          onclick="selectMass('${mass.id}')"
+          data-mass="${mass.id}"
+          class="flavor-swatch rounded-2xl p-5 text-left transition-all cursor-pointer border-2 ${selectedMass === mass.id ? 'selected border-amber-500' : 'border-transparent'}"
+          style="background: ${mass.gradient}; color: ${mass.textColor};"
+        >
+          <div class="w-8 h-8 rounded-full mb-3 border-2 border-white/30" style="background: ${mass.color};"></div>
+          <p class="font-display text-lg font-medium">${mass.name}</p>
+        </button>
+      `).join('');
+    }
+
+    function renderFilling() {
+      const grid = document.getElementById('filling-grid');
+      grid.innerHTML = fillingOptions.map(filling => `
+        <button 
+          onclick="selectFilling('${filling.id}')"
+          data-filling="${filling.id}"
+          class="flavor-swatch rounded-2xl p-5 text-left transition-all cursor-pointer border-2 ${selectedFilling === filling.id ? 'selected border-amber-500' : 'border-transparent'}"
+          style="background: ${filling.gradient}; color: ${filling.textColor};"
+        >
+          <div class="w-8 h-8 rounded-full mb-3 border-2 border-white/30" style="background: ${filling.color};"></div>
+          <p class="font-display text-lg font-medium">${filling.name}</p>
+          ${filling.price > 0 ? `<p class="text-sm opacity-80 mt-1">+R$ ${filling.price.toFixed(2).replace('.', ',')}/kg</p>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function renderSizes() {
+      const grid = document.getElementById('sizes-grid');
+      grid.innerHTML = sizes.map(size => {
+        const price = pricePerKg * size.weight;
+        return `
+          <button 
+            onclick="selectSize('${size.id}')"
+            data-size="${size.id}"
+            class="size-btn bg-white rounded-2xl p-5 text-center border-2 transition-all cursor-pointer ${selectedSize === size.id ? 'selected border-rose-300 bg-rose-50' : 'border-rose-100 hover:border-rose-200'}"
+          >
+            <div class="text-rose-400 text-2xl mb-2 tracking-wider">${size.icon}</div>
+            <p class="font-display text-xl text-rose-900 font-semibold">${size.name}</p>
+            <p class="text-sm text-stone-500 mt-1">${size.serves}</p>
+            <p class="text-lg font-semibold text-rose-700 mt-2">R$ ${price.toFixed(2).replace('.', ',')}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAddons() {
+      const grid = document.getElementById('addons-grid');
+      grid.innerHTML = addons.map(addon => `
+        <button 
+          onclick="toggleAddon('${addon.id}')"
+          data-addon="${addon.id}"
+          class="addon-chip px-5 py-3 rounded-full border-2 transition-all cursor-pointer ${selectedAddons.has(addon.id) ? 'selected border-rose-300 shadow-md' : 'border-transparent hover:border-rose-100'}"
+          style="background: ${addon.color};"
+        >
+          <span class="font-medium text-stone-700">${addon.name}</span>
+          <span class="ml-2 text-rose-700 font-semibold">+R$ ${addon.pricePerKg}/kg</span>
+        </button>
+      `).join('');
+    }
+
+    function selectMass(id) {
+      selectedMass = id;
+      renderMass();
+      updateSummary();
+    }
+
+    function selectFilling(id) {
+      selectedFilling = id;
+      renderFilling();
+      updateSummary();
+    }
+
+    function selectSize(id) {
+      selectedSize = id;
+      renderSizes();
+      updateSummary();
+    }
+
+    function toggleAddon(id) {
+      if (selectedAddons.has(id)) {
+        selectedAddons.delete(id);
+      } else {
+        selectedAddons.add(id);
+      }
+      renderAddons();
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const summaryText = document.getElementById('summary-text');
+      const addonsSummary = document.getElementById('addons-summary');
+      const totalPrice = document.getElementById('total-price');
+      
+      if (!selectedMass || !selectedFilling) {
+        summaryText.textContent = 'Escolha a massa e o recheio para começar';
+        addonsSummary.textContent = '';
+        totalPrice.textContent = 'R$ 0,00';
+        return;
+      }
+      
+      const mass = massOptions.find(m => m.id === selectedMass);
+      const filling = fillingOptions.find(f => f.id === selectedFilling);
+      const size = sizes.find(s => s.id === selectedSize);
+      
+      let text = `Bolo de ${mass.name} com ${filling.name}`;
+      if (size) {
+        text += ` • ${size.name}`;
+      }
+      summaryText.textContent = text;
+      
+      // Calculate price
+      let total = 0;
+      if (size) {
+        total = (pricePerKg + (filling.price || 0)) * size.weight;
+      }
+      
+      // Add addons (calculated per kg of cake)
+      const selectedAddonsList = addons.filter(a => selectedAddons.has(a.id));
+      selectedAddonsList.forEach(addon => {
+        if (size) {
+          total += addon.pricePerKg * size.weight;
+        }
+      });
+      
+      if (selectedAddonsList.length > 0) {
+        addonsSummary.textContent = 'Com: ' + selectedAddonsList.map(a => a.name.split(' ').slice(1).join(' ')).join(', ');
+      } else {
+        addonsSummary.textContent = '';
+      }
+      
+      totalPrice.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+    }
+
+    function applyConfig(cfg) {
+      document.getElementById('store-name').textContent = cfg.store_name || defaultConfig.store_name;
+      document.getElementById('tagline').textContent = cfg.tagline || defaultConfig.tagline;
+      document.getElementById('section-title').textContent = cfg.section_cakes || defaultConfig.section_cakes;
+      
+      // Apply colors
+      const bgColor = cfg.background_color || defaultConfig.background_color;
+      const surfaceColor = cfg.surface_color || defaultConfig.surface_color;
+      const textColor = cfg.text_color || defaultConfig.text_color;
+      const primaryAction = cfg.primary_action || defaultConfig.primary_action;
+      const secondaryAction = cfg.secondary_action || defaultConfig.secondary_action;
+      
+      document.body.style.backgroundColor = bgColor;
+      document.body.style.color = textColor;
+    }
+
+    // Initialize
+    function init() {
+      renderMass();
+      renderFilling();
+      renderSizes();
+      renderAddons();
+      updateSummary();
+      
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (cfg) => {
+            config = { ...defaultConfig, ...cfg };
+            applyConfig(config);
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.background_color || defaultConfig.background_color,
+                set: (value) => { cfg.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (value) => { cfg.surface_color = value; window.elementSdk.setConfig({ surface_color: value }); }
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (value) => { cfg.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+              },
+              {
+                get: () => cfg.primary_action || defaultConfig.primary_action,
+                set: (value) => { cfg.primary_action = value; window.elementSdk.setConfig({ primary_action: value }); }
+              },
+              {
+                get: () => cfg.secondary_action || defaultConfig.secondary_action,
+                set: (value) => { cfg.secondary_action = value; window.elementSdk.setConfig({ secondary_action: value }); }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['store_name', cfg.store_name || defaultConfig.store_name],
+            ['tagline', cfg.tagline || defaultConfig.tagline],
+            ['section_cakes', cfg.section_cakes || defaultConfig.section_cakes]
+          ])
+        });
+      }
+      
+      applyConfig(config);
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c96b4efe5ff36ec',t:'MTc3MDMzOTU4Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
